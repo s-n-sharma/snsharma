@@ -109,7 +109,7 @@ lightboxOverlay.addEventListener('click', () => {
     }, 300); 
 });
 // --- Glider logo: steps through the four Game of Life phases ---
-// Plays one cycle on page load, then again on each hover. Ends on the resting phase.
+// Plays one cycle on page load, and loops for as long as it's hovered. Ends on the resting phase.
 (function () {
     const glider = document.querySelector('.glider');
     if (!glider) return;
@@ -133,18 +133,20 @@ lightboxOverlay.addEventListener('click', () => {
     }
 
     let timer = null;
+    let hovering = false;
     function play() {
         if (timer) return;
         let i = REST;
         timer = setInterval(() => {
             i = (i + 1) % phases.length;
             draw(phases[i]);
-            if (i === REST) { clearInterval(timer); timer = null; }
+            if (i === REST && !hovering) { clearInterval(timer); timer = null; }
         }, 180);
     }
 
     draw(phases[REST]);
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     setTimeout(play, 400);
-    glider.addEventListener('mouseenter', play);
+    glider.addEventListener('mouseenter', () => { hovering = true; play(); });
+    glider.addEventListener('mouseleave', () => { hovering = false; });
 })();
